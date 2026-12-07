@@ -1,6 +1,6 @@
 package dev.handy.mods.handybookshelf.mixin;
 
-import net.minecraft.core.HolderLookup;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
@@ -27,7 +27,7 @@ public abstract class ChiseledBookShelfBlockEntityMixin extends BlockEntity {
 	}
 
 	@Override
-	public CompoundTag getUpdateTag(HolderLookup.Provider provider) {
+	public CompoundTag getUpdateTag(HolderGetter.Provider provider) {
 		return this.saveCustomOnly(provider);
 	}
 }
