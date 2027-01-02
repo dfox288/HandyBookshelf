@@ -18,6 +18,28 @@ public class BookshelfClientGameTest implements FabricClientGameTest {
 
 	@Override
 	public void runTest(ClientGameTestContext context) {
+		// The glint mask may only cover pixels where vanilla draws a book (issue #20):
+		// a mask pixel over empty shelf makes the glint look bigger than the book.
+		String maskProblems = context.computeOnClient(mc -> {
+			try (var occupied = image(mc, "minecraft", "textures/block/chiseled_bookshelf_occupied.png");
+					var empty = image(mc, "minecraft", "textures/block/chiseled_bookshelf_empty.png");
+					var mask = image(mc, "handybookshelf", "textures/block/chiseled_bookshelf_glint_mask.png")) {
+				StringBuilder bad = new StringBuilder();
+				int covered = 0;
+				for (int y = 0; y < 16; y++) {
+					for (int x = 0; x < 16; x++) {
+						if ((mask.getPixel(x, y) >>> 24) == 0) continue;
+						covered++;
+						if (occupied.getPixel(x, y) == empty.getPixel(x, y)) bad.append(" (").append(x).append(',').append(y).append(')');
+					}
+				}
+				return covered == 0 ? "mask is empty" : bad.toString();
+			} catch (java.io.IOException e) {
+				return e.toString();
+			}
+		});
+		check(maskProblems.isEmpty(), "glint mask covers pixels that are not book:" + maskProblems);
+
 		try (TestSingleplayerContext world = context.worldBuilder().create()) {
 			world.getConnection().waitForChunksRender();
 			world.getServer().runCommand("time set day");
@@ -77,6 +99,13 @@ public class BookshelfClientGameTest implements FabricClientGameTest {
 			return sum;
 		} catch (java.io.IOException e) {
 			throw new AssertionError(e);
+		}
+	}
+
+	private static com.mojang.blaze3d.platform.NativeImage image(net.minecraft.client.Minecraft mc, String ns, String path)
+			throws java.io.IOException {
+		try (var in = mc.getResourceManager().open(net.minecraft.resources.Identifier.fromNamespaceAndPath(ns, path))) {
+			return com.mojang.blaze3d.platform.NativeImage.read(in);
 		}
 	}
 

@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.5.1
+
+- Fixed the enchantment shimmer reaching one pixel above the shorter books (the top-left and bottom-middle spots on the shelf). It now covers only the book.
+
 ## 2.5.0
 
 Updated for the **Minecraft 26.4** release.
